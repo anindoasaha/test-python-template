@@ -1,0 +1,51 @@
+# Virtual workspace root.
+#
+# This file has NO [project] table on purpose: the root is not itself a
+# distributable package, it only coordinates the workspace members under
+# packages/ and services/ and holds shared dev dependencies + tool config.
+#
+# Rename guide: replace the "myproj" namespace everywhere when starting a new
+# project. See README.md ("Renaming the template").
+
+[tool.uv.workspace]
+members = ["packages/*", "services/*"]
+
+# Workspace sources are inherited by every member, so members can simply list
+# e.g. "myproj-common" in their dependencies and get the local workspace copy.
+[tool.uv.sources]
+myproj-common = { workspace = true }
+myproj-example = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "mypy>=1.10",
+    "ruff>=0.5",
+    "pre-commit>=3.7",
+    "httpx>=0.27",        # FastAPI TestClient
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+namespace_packages = true
+explicit_package_bases = true
+# Treat src/ layout roots as the import bases so the shared "myproj" namespace
+# resolves consistently across members.
+mypy_path = [
+    "packages/common/src",
+    "packages/example/src",
+    "services/api/src",
+    "services/worker/src",
+]
+files = ["packages", "services"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["packages", "services"]
+addopts = "-ra"

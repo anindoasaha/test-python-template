@@ -1,0 +1,25 @@
+target-version = "py312"
+line-length = 100
+src = [
+    "packages/common/src",
+    "packages/example/src",
+    "services/api/src",
+    "services/worker/src",
+]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "C4",  # flake8-comprehensions
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["B"]
+
+[lint.isort]
+known-first-party = ["myproj"]

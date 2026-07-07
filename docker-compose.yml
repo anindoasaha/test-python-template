@@ -1,0 +1,30 @@
+# Local dev orchestration. Build context is the repo root so the whole uv
+# workspace is visible to each Dockerfile.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ENV: local
+      LOG_LEVEL: INFO
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+    environment:
+      ENV: local
+      LOG_LEVEL: INFO
+    # Uncomment when wiring a real broker:
+    # depends_on:
+    #   - redis
+
+  # Example broker — uncomment and implement a MessageConsumer for it.
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
